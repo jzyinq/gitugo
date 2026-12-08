@@ -21,13 +21,13 @@ go test ./...               # or: make test
 go test ./gitugo/ -run TestGetRepositories -v   # live-API test, see testing
 ```
 
-There is no linter config beyond vet/gofmt. Run all three
+There is no linter config beyond vet/gofmt. Run all four
 (build + vet + gofmt + test) as the completion checklist for any change.
 
 ## Code structure
 
 ```
-main.go             # cli.App wiring (urfave/cli v2), version constant lives here
+main.go             # cli.App wiring (urfave/cli v2), version literal lives here
 Makefile            # build/install/test/help
 gitugo/             # the actual package, everything is package-level functions
   cli.go            # fzf action (FindRepositoryAction) + `rofi` subcommand,
@@ -37,10 +37,10 @@ gitugo/             # the actual package, everything is package-level functions
                     #   printer callbacks (printFzf/printRofi/printNull)
   http.go           # SendHttpRequest / GetResponseBody - thin logging wrapper
                     #   over net/http that log.Fatal-s on any non-expected code
-  fzf.go            # WithFilter: pipes repo names into a `$SHELL -c "fzf -m"`
+  fzf.go            # WithFilter: pipes repo names into a `$SHELL -c "fzf"`
   utils.go          # OpenUrl (browser opening chain, see design notes),
                     #   RunCmd (spawns git clone, only relays its stderr - known wart)
-  github_test.go    # pagination unit test + live-API fetch test
+  github_test.go    # pagination and url-building unit tests + live-API fetch test
 ```
 
 Flow: `FindRepositoryAction` -> `WithFilter` -> `GetRepositories`
@@ -120,6 +120,6 @@ parsing) gets plain unit tests instead of live ones.
 
 - `RunCmd` only relays the command's stderr and has a stale FIXME.
 - Travis action (`t`) is a legacy service; consider replacing with Actions URL.
-- `configFile` TODO in README: a real config file could replace env-var modes.
+- `Proper config file` TODO in README: a real config file could replace env-var modes.
 - Repo map keyed by bare name: same-named repos from different owners collide
   (acceptable given single-account scope; revisit for multi-account support).

@@ -15,6 +15,22 @@ gitugo
 GITHUB_ORGANIZATION=my-org gitugo
 ```
 
+After picking a repository from the list, `gitugo` asks for an action to perform:
+
+- `g` - open the repository in a web browser
+- `t` - open the repository on Travis CI
+- `c` - clone the repository via ssh
+
+There is also a `rofi` subcommand for launcher integration:
+
+```shell
+# print the cached repository names (for rofi's custom-list mode)
+gitugo rofi
+
+# act on a repository straight from the cache, without fzf
+gitugo rofi --action g my-repo
+```
+
 # Configuration
 
 - `GITHUB_TOKEN` - github api token (classic or fine-grained PAT with

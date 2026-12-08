@@ -10,7 +10,7 @@ import (
 var FindRepositoryAction = func(c *cli.Context) error {
 	var repositories Repositories
 
-	filtered := WithFilter("fzf -m", func(in io.WriteCloser) {
+	filtered := WithFilter("fzf", func(in io.WriteCloser) {
 		GetRepositories(&repositories, printFzf(in))
 	})
 
@@ -34,14 +34,11 @@ var FindRepositoryAction = func(c *cli.Context) error {
 func gitugoActions(char rune, repository Repository) {
 	switch char {
 	case 'g':
-		OpenUrl(fmt.Sprintf("https://github.com/%s", repository.FullName))
-		break
+		OpenUrl(repository.Url)
 	case 't':
 		OpenUrl(fmt.Sprintf("https://travis-ci.com/github/%s", repository.FullName))
-		break
 	case 'c':
 		RunCmd(fmt.Sprintf("git clone --progress %s", repository.SshUrl))
-		break
 	}
 }
 
@@ -52,16 +49,23 @@ var RofiCommand = &cli.Command{
 		&cli.StringFlag{
 			Name:  "action",
 			Value: "g",
-			Usage: "choose action of rofi mode (g,t)",
+			Usage: "choose action of rofi mode (g,t,c)",
 		},
 	},
 	Action: func(context *cli.Context) error {
 		selectedRepo := context.Args().Get(0)
 		var repositories Repositories
 		if selectedRepo != "" {
+			action := context.String("action")
+			if action != "g" && action != "t" && action != "c" {
+				return fmt.Errorf("unknown action %q, expected one of: g, t, c", action)
+			}
 			GetRepositoriesFromCache(getCacheFilePath(), &repositories, printNull)
-			repo, _ := repositories.Load(selectedRepo)
-			gitugoActions(rune(context.String("action")[0]), repo.(Repository))
+			repo, found := repositories.Load(selectedRepo)
+			if !found {
+				return fmt.Errorf("repository %s not found in cache", selectedRepo)
+			}
+			gitugoActions(rune(action[0]), repo.(Repository))
 			return nil
 		}
 		fmt.Printf("\x00prompt\x1fgitugo\n")

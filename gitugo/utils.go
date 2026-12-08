@@ -77,13 +77,11 @@ func RunCmd(command string) {
 		log.Fatal(err)
 	}
 	buf := bufio.NewReader(stderr) // Notice that this is not in a loop
-	num := 1
 	for {
 		line, _, err := buf.ReadLine()
 		if err != nil {
 			os.Exit(0)
 		}
-		num += 1
 		fmt.Println(string(line))
 	}
 }
