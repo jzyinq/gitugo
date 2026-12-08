@@ -10,8 +10,8 @@ import (
 func main() {
 	app := &cli.App{
 		Name:     "gitugo",
-		Usage:    "CLI tool for searching github organization repositories using fzf",
-		Version:  "0.2.1",
+		Usage:    "CLI tool for searching github organization or personal repositories using fzf",
+		Version:  "0.3.0",
 		Commands: []*cli.Command{gitugo.RofiCommand},
 		Action:   gitugo.FindRepositoryAction,
 	}

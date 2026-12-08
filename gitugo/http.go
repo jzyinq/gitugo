@@ -2,13 +2,13 @@ package gitugo
 
 import (
 	"io"
-	"io/ioutil"
 	"log"
 	"net/http"
+	"time"
 )
 
 func SendHttpRequest(requestMethod string, requestUrl string, requestBody io.Reader, headers map[string]string, successfulStatusCode int) *http.Response {
-	client := &http.Client{}
+	client := &http.Client{Timeout: 30 * time.Second}
 	req, err := http.NewRequest(requestMethod, requestUrl, requestBody)
 	if err != nil {
 		log.Fatal(err)
@@ -27,7 +27,7 @@ func SendHttpRequest(requestMethod string, requestUrl string, requestBody io.Rea
 }
 
 func GetResponseBody(resp *http.Response) []byte {
-	body, err := ioutil.ReadAll(resp.Body)
+	body, err := io.ReadAll(resp.Body)
 	if err != nil {
 		log.Fatalln(err)
 	}
