@@ -18,7 +18,6 @@ GITHUB_ORGANIZATION=my-org gitugo
 After picking a repository from the list, `gitugo` asks for an action to perform:
 
 - `g` - open the repository in a web browser
-- `t` - open the repository on Travis CI
 - `c` - clone the repository via ssh
 
 There is also a `rofi` subcommand for launcher integration:

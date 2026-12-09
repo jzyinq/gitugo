@@ -12,7 +12,7 @@ func main() {
 		Name:     "gitugo",
 		Usage:    "CLI tool for searching github organization or personal repositories using fzf",
 		Version:  "0.3.0",
-		Commands: []*cli.Command{gitugo.RofiCommand},
+		Commands: []*cli.Command{gitugo.RofiCommand, gitugo.ListCommand},
 		Action:   gitugo.FindRepositoryAction,
 	}
 	err := app.Run(os.Args)

@@ -6,7 +6,7 @@
 repositories. It fetches the repository list (personal account or organization)
 from the GitHub REST API, caches it locally, and pipes it through `fzf` (or
 emits a rofi-compatible stream) to pick a repository and perform an action:
-open in browser, open in Travis, or clone via ssh.
+open in browser or clone via ssh.
 
 Module: `gitugo` (no remote import path), Go >= 1.27 (`go.mod`).
 Dependencies are intentionally minimal - check before adding new ones.
@@ -30,8 +30,11 @@ There is no linter config beyond vet/gofmt. Run all four
 main.go             # cli.App wiring (urfave/cli v2), version literal lives here
 Makefile            # build/install/test/help
 gitugo/             # the actual package, everything is package-level functions
-  cli.go            # fzf action (FindRepositoryAction) + `rofi` subcommand,
-                    #   gitugoActions() maps keystrokes (g/t/c) to actions
+  cli.go            # fzf action (FindRepositoryAction) + `rofi` and `list`
+                    #   subcommands, gitugoActions() maps keystrokes (g/c)
+                    #   to actions; `list` prints plain repo names per line
+                    #   for launchers (rofinq `list`/`stdin`), cache-only in
+                    #   steady state due to rofinq's 5s list timeout
   github.go         # api + caching core: modes/env resolution, URL building,
                     #   pagination, Repositories sync.Map + (de)serialization,
                     #   printer callbacks (printFzf/printRofi/printNull)
@@ -119,7 +122,6 @@ parsing) gets plain unit tests instead of live ones.
 ## Known warts (candidates, not commitments)
 
 - `RunCmd` only relays the command's stderr and has a stale FIXME.
-- Travis action (`t`) is a legacy service; consider replacing with Actions URL.
 - `Proper config file` TODO in README: a real config file could replace env-var modes.
 - Repo map keyed by bare name: same-named repos from different owners collide
   (acceptable given single-account scope; revisit for multi-account support).

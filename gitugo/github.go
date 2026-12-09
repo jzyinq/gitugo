@@ -90,6 +90,10 @@ func printRofi(repository Repository) {
 	fmt.Printf("%s\000\n", repository.Name)
 }
 
+func printLine(repository Repository) {
+	fmt.Println(repository.Name)
+}
+
 func printNull(repository Repository) {}
 
 // githubToken returns the api token from GITHUB_TOKEN env variable,
