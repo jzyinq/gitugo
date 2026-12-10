@@ -27,6 +27,10 @@ var (
 
 	accountKeyOnce sync.Once
 	accountKey     string
+
+	// set by SetOrganization (the --org flag), takes precedence over env
+	orgOverride    string
+	orgOverrideSet bool
 )
 
 type Repositories struct{ sync.Map }
@@ -113,9 +117,20 @@ func githubToken() string {
 	return ""
 }
 
-// organization returns the value of GITHUB_ORGANIZATION env variable,
-// empty value means personal mode (repositories of the authenticated user)
+// SetOrganization overrides GITHUB_ORGANIZATION, an empty value forces
+// personal mode. It must run before the first cache path lookup, because
+// accountKeyValue resolves the account only once.
+func SetOrganization(org string) {
+	orgOverride, orgOverrideSet = org, true
+}
+
+// organization returns the organization set by SetOrganization, or else
+// the value of GITHUB_ORGANIZATION env variable; empty value means personal
+// mode (repositories of the authenticated user)
 func organization() string {
+	if orgOverrideSet {
+		return orgOverride
+	}
 	return os.Getenv("GITHUB_ORGANIZATION")
 }
 

@@ -30,7 +30,8 @@ There is no linter config beyond vet/gofmt. Run all four
 main.go             # cli.App wiring (urfave/cli v2), version literal lives here
 Makefile            # build/install/test/help
 gitugo/             # the actual package, everything is package-level functions
-  cli.go            # fzf action (FindRepositoryAction) + `rofi` and `list`
+  cli.go            # --org flag (OrgFlag/ApplyOrgFlag), fzf action
+                    #   (FindRepositoryAction) + `rofi` and `list`
                     #   subcommands, gitugoActions() maps keystrokes (g/c)
                     #   to actions; `list` prints plain repo names per line
                     #   for launchers (rofinq `list`/`stdin`), cache-only in
@@ -44,6 +45,7 @@ gitugo/             # the actual package, everything is package-level functions
   utils.go          # OpenUrl (browser opening chain, see design notes),
                     #   RunCmd (spawns git clone, only relays its stderr - known wart)
   github_test.go    # pagination and url-building unit tests + live-API fetch test
+  cli_test.go       # --org flag position/precedence tests
 ```
 
 Flow: `FindRepositoryAction` -> `WithFilter` -> `GetRepositories`
@@ -53,8 +55,12 @@ full paginated fetch via `GetAllRepositories` -> save cache) -> user picks
 
 ## Design notes and invariants
 
-### Two modes, resolved from the environment (no config file yet)
+### Two modes, resolved from flag/environment (no config file yet)
 
+- `--org <name>` flag (app-level and on every subcommand, applied by the
+  `ApplyOrgFlag` Before hook via `SetOrganization`) overrides
+  `GITHUB_ORGANIZATION`; `--org ""` forces personal mode. Each command needs
+  its own `OrgFlag()` instance; the subcommand's hook runs last and wins.
 - `GITHUB_ORGANIZATION` set  -> org mode, `GET /orgs/<org>/repos`
 - unset/empty                -> personal mode, `GET /user/repos?affiliation=owner`
   (only repositories owned by the token owner; org/collaborator repos excluded)

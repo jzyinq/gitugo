@@ -12,6 +12,7 @@ to speed up finding specific repository and perform any action on it.
 gitugo
 
 # organization mode - repositories of an organization
+gitugo --org my-org
 GITHUB_ORGANIZATION=my-org gitugo
 ```
 
@@ -28,14 +29,25 @@ gitugo rofi
 
 # act on a repository straight from the cache, without fzf
 gitugo rofi --action g my-repo
+
+# full rofi mode for an organization
+rofi -modi gitugo:"gitugo rofi --org my-org --action g" -show gitugo
 ```
+
+`--org` is accepted before or after the subcommand name. Launchers usually do
+not load your shell rc files, so passing `--org` there is simpler than
+exporting `GITHUB_ORGANIZATION`. Reading the cache in organization mode needs
+no token; personal mode needs it even for cache reads (the cache file name is
+derived from the token).
 
 # Configuration
 
 - `GITHUB_TOKEN` - github api token (classic or fine-grained PAT with
   repository read access). If unset, gitugo falls back to `gh auth token`.
-- `GITHUB_ORGANIZATION` - optional, switch from personal mode to organization
-  mode (`/orgs/<org>/repos` endpoint instead of `/user/repos`). In personal
+- `--org <name>` flag or `GITHUB_ORGANIZATION` - optional, switch from
+  personal mode to organization
+  mode (`/orgs/<org>/repos` endpoint instead of `/user/repos`). The flag
+  overrides the variable; `--org ""` forces personal mode. In personal
   mode only repositories owned by the user are listed (`affiliation=owner`),
   organization and collaborator repositories are not included.
 

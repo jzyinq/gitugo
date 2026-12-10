@@ -6,7 +6,27 @@ import (
 	"github.com/urfave/cli/v2"
 	"io"
 	"os"
+	"slices"
 )
+
+// OrgFlag returns a new --org flag. Every command gets its own instance, so
+// the flag works both before and after the subcommand name.
+func OrgFlag() cli.Flag {
+	return &cli.StringFlag{
+		Name:  "org",
+		Usage: "github organization to list, overrides GITHUB_ORGANIZATION (empty value forces personal mode)",
+	}
+}
+
+// ApplyOrgFlag is a Before hook: it applies --org when it was given on the
+// command line of this context. The app runs its hook before the
+// subcommand's, so a flag after the subcommand name wins.
+func ApplyOrgFlag(c *cli.Context) error {
+	if slices.Contains(c.LocalFlagNames(), "org") {
+		SetOrganization(c.String("org"))
+	}
+	return nil
+}
 
 var FindRepositoryAction = func(c *cli.Context) error {
 	var repositories Repositories
@@ -41,8 +61,10 @@ func gitugoActions(char rune, repository Repository) {
 }
 
 var ListCommand = &cli.Command{
-	Name:  "list",
-	Usage: "Print repository names, one per line, for launchers like rofinq",
+	Name:   "list",
+	Usage:  "Print repository names, one per line, for launchers like rofinq",
+	Flags:  []cli.Flag{OrgFlag()},
+	Before: ApplyOrgFlag,
 	Action: func(context *cli.Context) error {
 		var repositories Repositories
 		if _, err := os.Stat(getCacheFilePath()); err != nil {
@@ -70,7 +92,9 @@ var RofiCommand = &cli.Command{
 			Value: "g",
 			Usage: "choose action of rofi mode (g,c)",
 		},
+		OrgFlag(),
 	},
+	Before: ApplyOrgFlag,
 	Action: func(context *cli.Context) error {
 		selectedRepo := context.Args().Get(0)
 		var repositories Repositories
