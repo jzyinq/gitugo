@@ -11,7 +11,7 @@ func main() {
 	app := &cli.App{
 		Name:     "gitugo",
 		Usage:    "CLI tool for searching github organization or personal repositories using fzf",
-		Version:  "0.3.0",
+		Version:  "0.4.0",
 		Flags:    []cli.Flag{gitugo.OrgFlag()},
 		Before:   gitugo.ApplyOrgFlag,
 		Commands: []*cli.Command{gitugo.RofiCommand, gitugo.ListCommand},
