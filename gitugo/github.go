@@ -201,7 +201,7 @@ func GetRepositories(repositories *Repositories, printer printer) {
 	if err != nil {
 		panic(err)
 	}
-	if err := os.WriteFile(getCacheFilePath(), jsonString, os.ModePerm); err != nil {
+	if err := os.WriteFile(getCacheFilePath(), jsonString, 0o600); err != nil {
 		fmt.Fprintf(os.Stderr, "cannot save cache file: %v\n", err)
 	}
 }

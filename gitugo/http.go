@@ -7,7 +7,13 @@ import (
 	"time"
 )
 
-func SendHttpRequest(requestMethod string, requestUrl string, requestBody io.Reader, headers map[string]string, successfulStatusCode int) *http.Response {
+func SendHttpRequest(
+	requestMethod string,
+	requestUrl string,
+	requestBody io.Reader,
+	headers map[string]string,
+	successfulStatusCode int,
+) *http.Response {
 	client := &http.Client{Timeout: 30 * time.Second}
 	req, err := http.NewRequest(requestMethod, requestUrl, requestBody)
 	if err != nil {
@@ -21,7 +27,10 @@ func SendHttpRequest(requestMethod string, requestUrl string, requestBody io.Rea
 		log.Fatalf("An Error Occured %v", err)
 	}
 	if resp.StatusCode != successfulStatusCode {
-		log.Fatalf("There was an error when performing request:\n%s %s\nResponse code was: %d\nResponse body:\n%s", requestMethod, requestUrl, resp.StatusCode, GetResponseBody(resp))
+		log.Fatalf(
+			"There was an error when performing request:\n%s %s\nResponse code was: %d\nResponse body:\n%s",
+			requestMethod, requestUrl, resp.StatusCode, GetResponseBody(resp),
+		)
 	}
 	return resp
 }

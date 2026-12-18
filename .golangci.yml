@@ -1,0 +1,67 @@
+version: "2"
+linters:
+  default: none
+  enable:
+    - depguard
+    - dogsled
+    - dupl
+    - funlen
+    - gocognit
+    - goconst
+    - gocyclo
+    - gosec
+    - govet
+    - lll
+    - staticcheck
+    - unconvert
+    - unused
+    - whitespace
+  settings:
+    depguard:
+      rules:
+        Main:
+          list-mode: lax
+          files:
+            - $all
+            - '!$test'
+          deny:
+            - pkg: reflect
+              desc: Please don't use reflect package
+    dupl:
+      threshold: 95
+    funlen:
+      lines: 65
+      statements: 40
+    gocognit:
+      min-complexity: 25
+    goconst:
+      min-occurrences: 4
+    gosec:
+      excludes:
+        - G204 # running fzf, git and the browser is what gitugo does
+        - G304 # the cache path is built by gitugo
+        - G702 # fzf runs through the user's own $SHELL
+    lll:
+      line-length: 120
+  exclusions:
+    generated: lax
+    rules:
+      - path: _test\.go
+        linters:
+          - goconst
+    paths:
+      - third_party$
+      - builtin$
+      - examples$
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0
+formatters:
+  enable:
+    - gofmt
+  exclusions:
+    generated: lax
+    paths:
+      - third_party$
+      - builtin$
+      - examples$

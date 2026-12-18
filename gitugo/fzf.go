@@ -17,7 +17,7 @@ func WithFilter(command string, input func(in io.WriteCloser)) []string {
 	in, _ := cmd.StdinPipe()
 	go func() {
 		input(in)
-		in.Close()
+		_ = in.Close()
 	}()
 	result, _ := cmd.Output()
 	return strings.Split(string(result), "\n")

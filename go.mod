@@ -1,4 +1,4 @@
-module gitugo
+module github.com/jzyinq/gitugo
 
 go 1.27
 

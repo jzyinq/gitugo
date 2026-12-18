@@ -8,7 +8,7 @@ from the GitHub REST API, caches it locally, and pipes it through `fzf` (or
 emits a rofi-compatible stream) to pick a repository and perform an action:
 open in browser or clone via ssh.
 
-Module: `gitugo` (no remote import path), Go >= 1.27 (`go.mod`).
+Module: `github.com/jzyinq/gitugo`, Go >= 1.27 (`go.mod`).
 Dependencies are intentionally minimal - check before adding new ones.
 
 ## Commands
@@ -21,13 +21,17 @@ go test ./...               # or: make test
 go test ./gitugo/ -run TestGetRepositories -v   # live-API test, see testing
 ```
 
-There is no linter config beyond vet/gofmt. Run all four
-(build + vet + gofmt + test) as the completion checklist for any change.
+CI also runs `golangci-lint` (config in `.golangci.yml`). Run all four
+(build + vet + gofmt + test) as the completion checklist for any change, and
+`make lint` when golangci-lint is installed.
+
+Pushing a `vX.Y.Z` tag publishes a GitHub Release. The version stays `dev` in
+the repo; the release workflow sets it from the tag, so never bump it by hand.
 
 ## Code structure
 
 ```
-main.go             # cli.App wiring (urfave/cli v2), version literal lives here
+main.go             # cli.App wiring (urfave/cli v2), `version` is set by the release build
 Makefile            # build/install/test/help
 gitugo/             # the actual package, everything is package-level functions
   cli.go            # --org flag (OrgFlag/ApplyOrgFlag), fzf action
@@ -128,6 +132,6 @@ parsing) gets plain unit tests instead of live ones.
 ## Known warts (candidates, not commitments)
 
 - `RunCmd` only relays the command's stderr and has a stale FIXME.
-- `Proper config file` TODO in README: a real config file could replace env-var modes.
+- No config file: a real one could replace env-var modes.
 - Repo map keyed by bare name: same-named repos from different owners collide
   (acceptable given single-account scope; revisit for multi-account support).
