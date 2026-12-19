@@ -86,18 +86,6 @@ make lint    # run golangci-lint
 `TestGetRepositories` calls the GitHub API. It is skipped when there is neither a
 `GITHUB_TOKEN` nor a logged-in `gh`.
 
-## Releasing
-
-Tag a commit on `master` and push the tag:
-
-```shell
-git tag v1.2.3 && git push origin v1.2.3
-```
-
-The release workflow builds the binaries, sets their version from the tag and
-publishes a [GitHub Release](https://github.com/jzyinq/gitugo/releases) with
-generated notes. The releases are the changelog.
-
 ## License
 
 [MIT](LICENSE)
